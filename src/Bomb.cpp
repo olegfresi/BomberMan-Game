@@ -1,8 +1,9 @@
-#include "Bomb.h"
+#include "../include/Bomb.h"
+#include <iostream>
 
 
 Bomb::Bomb(bool setColor)
-	:m_state(State::waitingForExplosion),
+	:m_state(waitingForExplosion),
 	m_isMoving(false)
 {
 	m_detonationClock.restart();

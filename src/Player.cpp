@@ -1,5 +1,5 @@
-#include "Player.h"
-
+#include "../include/Player.h"
+#include <iostream>
 
 
 Player::Player() : m_bomb(nullptr), m_canBeDamaged(true)
@@ -301,7 +301,7 @@ void Player::SetSideBombCollidingWith(int x, int y)
 	}
 	else
 	{
-		m_bombCollidingWithLevelCoords = sf::Vector2i(NULL,NULL);
+		m_bombCollidingWithLevelCoords = sf::Vector2i(0,0);
 	}
 }
 

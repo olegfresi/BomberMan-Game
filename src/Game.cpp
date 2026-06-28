@@ -1,4 +1,7 @@
-#include "Game.h"
+#include "../include/Game.h"
+
+#include <iostream>
+
 
 Game::Game(sf::RenderWindow* window)
 {
@@ -7,12 +10,11 @@ Game::Game(sf::RenderWindow* window)
 	m_windowWidth = m_window->getSize().x;
 	m_windowHeight = m_window->getSize().y;
 
-	/*ALLOCATING OBJECTS - BEGIN*/
 	m_level = new Level();
 	m_levelView = new LevelView();
 	m_physicsEngine = new PhysicsEngine();
 
-	m_numberOfPlayers = 2; //HACK Additional parameter should be passed to initialize this variable
+	m_numberOfPlayers = 2;
 	for (unsigned int i = 0; i < m_numberOfPlayers; ++i)
 	{
 		m_players.push_back(new Player());
@@ -20,19 +22,11 @@ Game::Game(sf::RenderWindow* window)
 	}
 
 	for (unsigned int i = 0; i < 4; ++i)
-	{
 		m_atlases.push_back(new TextureAtlas());
-	}
 
 	m_bombManager = new BombManager();
-
 	m_font = new sf::Font();
-
 	m_gui = new GUI();
-
-	/*ALLOCATING OBJECTS - END*/
-
-
 	m_pause = false;
 
 
@@ -81,15 +75,12 @@ void Game::Initialize(float musicVolume, float soundVolume, int numberOfLives)
 	}
 
 	for (unsigned int i = 0; i < m_atlases.size(); ++i)
-	{
-		if (!m_atlases[i]->LoadFromFile(resourcePaths[i + 2/* becuase we do not include level path and font path*/]))
+		if (!m_atlases[i]->LoadFromFile(resourcePaths[i + 2]))
 			{
 				std::cerr << "[!] Cannot load resource: '" << resourcePaths[i + 2] << std::endl;
 				std::cin.get();
 				std::exit(1);
 			}
-	}
-	/* LOADING RESOURCES - END*/
 
 	//----------------------------
 
@@ -140,7 +131,6 @@ bool Game::Run()
 	m_exit = false;
 	sf::Clock clock;
 
-	// main loop
 	while (!m_exit)
 	{
 		processEvents();
@@ -160,16 +150,11 @@ void Game::draw()
 	m_window->draw(*m_levelView);
 
 	for (unsigned i = 0; i < m_players.size(); ++i)
-	{
 		m_window->draw(*m_players[i]);
-	}
 
 	m_window->draw(*m_gui);
-
 	m_window->display();
 }
-
-
 
 void Game::update(float deltaTime)
 {
@@ -182,9 +167,7 @@ void Game::update(float deltaTime)
 	for (short i = 0; i < m_players.size(); ++i)
 	{
 		if (!m_endOfGame)
-		{
 			m_players[i]->Update(deltaTime);
-		}
 
 		if (!m_players[i]->GetIsAlive())
 		{
@@ -203,20 +186,13 @@ void Game::update(float deltaTime)
 
 	m_bombManager->Update(deltaTime);
 
-
 	if (m_endOfGame && !m_exit)
-	{
 		m_gui->UpdateStats(&m_players, sf::Mouse::getPosition(*m_window).x, sf::Mouse::getPosition(*m_window).y, m_playAgain, m_exit, enterMenu);
-	}
 	else
-	{
 		m_gui->UpdateStats(&m_players, sf::Mouse::getPosition(*m_window).x, sf::Mouse::getPosition(*m_window).y);
-	}
 
 	if (m_endOfGame && m_playAgain)
-	{
 		initGameplay(std::string("../data/sample_level.txt"));
-	}
 }
 
 
@@ -224,7 +200,7 @@ void Game::processEvents()
 {
 	if (m_exit)
 	{
-		return; // if exiting: skip event processing!
+		return;
 	}
 
 	if (!m_endOfGame)
@@ -232,36 +208,28 @@ void Game::processEvents()
 
 		std::pair<int, int> input[2];
 
-		// HACK 1st iteration only, add class Input later
-		// handle horizontal axis
 		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Left))
 			input[1].first = -1;
 		else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Right))
 			input[1].first = 1;
 
-		// handle vertical axis
 		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Up))
 			input[1].second = -1;
 		else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Down))
 			input[1].second = 1;
 
-		// handle horizontal axis
 		if (sf::Keyboard::isKeyPressed(sf::Keyboard::A))
 			input[0].first = -1;
 		else if (sf::Keyboard::isKeyPressed(sf::Keyboard::D))
 			input[0].first = 1;
 
-		// handle vertical axis
 		if (sf::Keyboard::isKeyPressed(sf::Keyboard::W))
 			input[0].second = -1;
 		else if (sf::Keyboard::isKeyPressed(sf::Keyboard::S))
 			input[0].second = 1;
 
-
 		for (int i = 0; i < 2; ++i)
-		{
 			m_players[i]->OnMoveKeyPressed(input[i].first, input[i].second);
-		}
 	}
 
 	sf::Event event;
@@ -280,37 +248,29 @@ void Game::processEvents()
 		if (!m_endOfGame)
 		{
 			if (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::Space)
-			{
 				m_players[1]->OnActionKeyPressed();
-			}
+
 			if (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::LControl)
-			{
 				m_players[0]->OnActionKeyPressed();
-			}
 
 			if (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::Escape)
-			{
 				m_pause = true;
-			}
 		}
-
-		// handle more events
 	}
 }
 
 void Game::initGameplay(const std::string & lvlPath)
 {
 	for (int i = 0; i < 2; ++i)
-	{
 		m_players[i]->DeleteBomb();
-	}
-	//SETTING UP LEVEL
+
 	if (!m_level->LoadFromFile(lvlPath))
 	{
 		std::cerr << "[!] Cannot load file: \"" << lvlPath << "\". Exiting...\n";
 		std::cin.get();
 		std::exit(1);
 	}
+
 	m_levelView->SetLevel(m_level, m_atlases[0]);
 	m_level->SetLevelView(m_levelView);
 
@@ -374,7 +334,7 @@ void Game::pause()
 	filter.setFillColor(sf::Color(255, 255, 255, 155));
 
 	sf::Text pauseText("PAUSED", *m_font, 25);
-	pauseText.setColor(sf::Color(247, 148, 142));
+	pauseText.setFillColor(sf::Color(247, 148, 142));
 	pauseText.setPosition(m_windowWidth / 2 - pauseText.getGlobalBounds().width / 2, m_windowHeight / 2);
 
 	sf::Event events;

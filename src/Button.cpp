@@ -1,4 +1,4 @@
-#include "Button.h"
+#include "../include/Button.h"
 #include <iostream>
 
 Button::Button(sf::Vector2f position, sf::Vector2i size, std::string pressTexture_src, std::string unpressTexture_src, std::string text)

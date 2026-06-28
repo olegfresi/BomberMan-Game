@@ -1,4 +1,5 @@
-#include "Option.h"
+#include "../include/Option.h"
+#include <SFML/Window/Mouse.hpp>
 
 
 void Option::draw(sf::RenderTarget & target, sf::RenderStates states) const
@@ -20,7 +21,6 @@ Option::Option(sf::Font * fontPointer, std::string optionName, short characterSi
 	m_rectangle.setSize(sf::Vector2f(tempText.getGlobalBounds().width, tempText.getGlobalBounds().height * 1.8));
 	m_rectangle.setFillColor(buttonCol);
 	m_buttonNormal = buttonCol;
-	m_buttonSelected = m_buttonSelected;
 }
 
 Option::~Option()

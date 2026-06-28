@@ -1,11 +1,9 @@
 #pragma once
 #include <SFML/Graphics.hpp>
 #include <SFML/Audio.hpp>
-#include <iostream>
 #include <vector>
 #include "Level.h"
 #include "LevelView.h"
-#include "Types.h"
 #include "Player.h"
 #include "PhysicsEngine.h"
 #include "Animator.h"

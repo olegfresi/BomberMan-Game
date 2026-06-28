@@ -1,4 +1,4 @@
-#include "Ray.h"
+#include "../include/Ray.h"
 
 
 void Ray::draw(sf::RenderTarget & target, sf::RenderStates states) const
